@@ -10,6 +10,7 @@ import (
 	"encoding/csv"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"sort"
 	"strings"
@@ -81,17 +82,20 @@ func (ci CustomerImporter) ImportDomainData() ([]DomainData, error) {
 
 		email := strings.TrimSpace(record[emailColIndex])
 		if !strings.Contains(email, "@") {
-			return nil, fmt.Errorf("invalid email format at line %d", line)
+			log.Printf("skipping invalid email at line %d: %s", line, email)
+			continue
 		}
-
+		
 		parts := strings.Split(email, "@")
 		if len(parts) != 2 {
-			return nil, fmt.Errorf("invalid email format at line %d", line)
+			log.Printf("skipping malformed email at line %d: %s", line, email)
+			continue
 		}
-
+		
 		domain := strings.ToLower(strings.TrimSpace(parts[1]))
 		if domain == "" {
-			return nil, fmt.Errorf("empty domain at line %d", line)
+			log.Printf("skipping empty domain at line %d", line)
+			continue
 		}
 
 		counts[domain]++
